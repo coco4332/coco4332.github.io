@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Farm</title>
+
+    <!-- Fonts from the design system: Fredoka for headings/digits, Nunito for body text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+
+        <header class="site-header">
+            <h1>Phone Farm</h1>
+            <p class="tagline">Enter your phone number. You just have to raise it first.</p>
+        </header>
+
+        <main class="farm">
+
+            <!-- ===== Fence row: the 10 phone number slots (3 - 3 - 4) and the Enter button ===== -->
+            <section class="fence-row" aria-label="Phone number">
+                <div class="slots">
+
+                    <!-- Area code -->
+                    <div class="slot-group">
+                        <div class="slot filled" data-index="0">
+                            <div class="slot-box"><span class="slot-emoji">🐄</span></div>
+                            <span class="slot-digit">3</span>
+                        </div>
+                        <div class="slot filled" data-index="1">
+                            <div class="slot-box"><span class="slot-emoji">🐌</span></div>
+                            <span class="slot-digit">0</span>
+                        </div>
+                        <div class="slot" data-index="2">
+                            <div class="slot-box"></div>
+                            <span class="slot-digit"></span>
+                        </div>
+                    </div>
+
+                    <span class="dash" aria-hidden="true"></span>
+
+                    <!-- Prefix -->
+                    <div class="slot-group">
+                        <div class="slot filled" data-index="3">
+                            <div class="slot-box"><span class="slot-emoji">🐑</span></div>
+                            <span class="slot-digit">4</span>
+                        </div>
+                        <div class="slot" data-index="4">
+                            <div class="slot-box"></div>
+                            <span class="slot-digit"></span>
+                        </div>
+                        <div class="slot" data-index="5">
+                            <div class="slot-box"></div>
+                            <span class="slot-digit"></span>
+                        </div>
+                    </div>
+
+                    <span class="dash" aria-hidden="true"></span>
+
+                    <!-- Line number -->
+                    <div class="slot-group">
+                        <div class="slot filled" data-index="6">
+                            <div class="slot-box"><span class="slot-emoji">🦃</span></div>
+                            <span class="slot-digit">9</span>
+                        </div>
+                        <div class="slot" data-index="7">
+                            <div class="slot-box"></div>
+                            <span class="slot-digit"></span>
+                        </div>
+                        <div class="slot" data-index="8">
+                            <div class="slot-box"></div>
+                            <span class="slot-digit"></span>
+                        </div>
+                        <div class="slot" data-index="9">
+                            <div class="slot-box"></div>
+                            <span class="slot-digit"></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button class="enter-btn" type="button">Enter</button>
+            </section>
+
+            <!-- ===== The fence rail that separates the slots from the pen ===== -->
+            <div class="fence-rail" aria-hidden="true"></div>
+
+            <!-- ===== The pen: animals are positioned with --x and --y (percent of the pen) ===== -->
+            <section class="pen" aria-label="Animal pen">
+
+                <div class="animal" data-digit="0" style="--x: 9%; --y: 24%;">
+                    <span class="animal-emoji">🐌</span>
+                    <span class="animal-digit">0</span>
+                </div>
+
+                <div class="animal" data-digit="6" style="--x: 66%; --y: 20%;">
+                    <span class="animal-emoji">🦆</span>
+                    <span class="animal-digit">6</span>
+                </div>
+
+                <div class="animal" data-digit="2" style="--x: 71%; --y: 20%;">
+                    <span class="animal-emoji">🐷</span>
+                    <span class="animal-digit">2</span>
+                </div>
+
+                <div class="animal baby" data-digit="8" style="--x: 68%; --y: 33%;">
+                    <span class="animal-emoji">🐇</span>
+                    <span class="animal-digit">8</span>
+                </div>
+
+                <div class="animal" data-digit="7" style="--x: 52%; --y: 56%;">
+                    <span class="animal-emoji">🐴</span>
+                    <span class="animal-digit">7</span>
+                </div>
+
+                <div class="animal" data-digit="3" style="--x: 81%; --y: 66%;">
+                    <span class="animal-emoji">🐄</span>
+                    <span class="animal-digit">3</span>
+                </div>
+
+            </section>
+        </main>
+
+        <footer class="farm-hint">
+            <p>Drag an animal onto another to breed them. Drag grown-up animals onto the fence to use them.</p>
+        </footer>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,381 @@
+/* =====================================================
+   PHONE FARM - style.css
+   Vanilla CSS. Colors, fonts and spacing come from the
+   Phone Farm design system (WA14).
+   ===================================================== */
+
+:root {
+    /* ---------- Design system colors ---------- */
+    --color-primary:       #9E2B1F;  /* Barn Red: Enter button */
+    --color-primary-hover: #7A2016;  /* Darker barn red for hover */
+    --color-secondary:     #2F5D34;  /* Pasture Green: pen border, headings */
+    --color-accent:        #6B3E8E;  /* Plum: tagline */
+    --color-hay:           #E9B949;  /* Hay Yellow: highlights, focus rings, fence */
+    --color-neutral:       #3B2A1E;  /* Soil Brown: text and slot boxes */
+    --color-background:    #FBF4E4;  /* Cream: page background */
+    --color-surface:       #FFFFFF;
+
+    /* ---------- Farm-specific colors (derived) ---------- */
+    --color-grass:       #7CC67F;    /* pen fill, lighter tint of Pasture Green */
+    --color-fence:       #F5DC94;    /* light hay for fence boards */
+    --color-fence-edge:  #C9962E;    /* darker hay for fence outlines */
+
+    /* ---------- Typography ---------- */
+    --font-heading: 'Fredoka', 'Trebuchet MS', sans-serif;
+    --font-body:    'Nunito', 'Segoe UI', sans-serif;
+
+    --text-small: 0.8rem;
+    --text-body:  1rem;
+    --text-h1:    2.441rem;
+
+    /* ---------- Spacing ---------- */
+    --spacing-xs: 0.5rem;   /* 8px  */
+    --spacing-sm: 1rem;     /* 16px */
+    --spacing-md: 1.5rem;   /* 24px */
+    --spacing-lg: 2rem;     /* 32px */
+    --spacing-xl: 3rem;     /* 48px */
+
+    /* ---------- Radius ---------- */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+
+    /* ---------- Game sizing (changed in the 400px media query) ---------- */
+    --slot-size:   64px;     /* width and height of a phone number slot */
+    --slot-gap:    12px;     /* space between slots in a group */
+    --dash-width:  44px;     /* the fence-board dashes between groups */
+    --animal-size: 3rem;     /* emoji size for adult animals */
+    --digit-size:  1.75rem;  /* number label under animals and slots */
+    --pen-height:  560px;
+}
+
+/* =====================================================
+   Base
+   ===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--color-neutral);
+    background-color: var(--color-background);
+    padding: var(--spacing-lg);
+}
+
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* =====================================================
+   Header
+   ===================================================== */
+
+.site-header {
+    margin-bottom: var(--spacing-md);
+}
+
+.site-header h1 {
+    font-family: var(--font-heading);
+    font-size: var(--text-h1);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-secondary);
+}
+
+.tagline {
+    font-weight: 600;
+    color: var(--color-accent);
+}
+
+/* =====================================================
+   Farm (the big green board)
+   ===================================================== */
+
+.farm {
+    background-color: var(--color-grass);
+    border: 4px solid var(--color-secondary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+/* ---------- Fence row: slots + Enter ---------- */
+
+.fence-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-sm);
+}
+
+.slots {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--slot-gap);
+}
+
+.slot-group {
+    display: flex;
+    gap: var(--slot-gap);
+}
+
+.slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--slot-size);
+}
+
+.slot-box {
+    width: var(--slot-size);
+    height: var(--slot-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-neutral);
+    border: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.slot-emoji {
+    font-size: calc(var(--slot-size) * 0.65);
+    line-height: 1;
+}
+
+.slot-digit {
+    font-family: var(--font-heading);
+    font-size: var(--digit-size);
+    font-weight: 500;
+    line-height: 1.2;
+    min-height: 1.2em;   /* keeps empty slots the same height as filled ones */
+}
+
+/* Hooks for Part 2 (JavaScript adds these classes) */
+.slot.next .slot-box {
+    border: 3px dashed var(--color-hay);          /* the next slot to fill */
+}
+
+.slot.drop-target .slot-box {
+    border-color: var(--color-surface);           /* an animal is being dragged over it */
+    transform: scale(1.08);
+}
+
+/* The fence boards between the 3-3-4 groups */
+.dash {
+    flex-shrink: 0;
+    width: var(--dash-width);
+    height: 14px;
+    margin-top: calc(var(--slot-size) / 2 - 7px);
+    background-color: var(--color-fence);
+    border: 3px solid var(--color-fence-edge);
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- Enter button ---------- */
+
+.enter-btn {
+    flex-shrink: 0;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-surface);
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-xs) var(--spacing-lg);
+    height: var(--slot-size);
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.enter-btn:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.enter-btn:active {
+    transform: translateY(2px);
+}
+
+.enter-btn:focus-visible {
+    outline: 3px solid var(--color-hay);
+    outline-offset: 3px;
+}
+
+/* ---------- Fence rail ---------- */
+
+.fence-rail {
+    height: 28px;
+    background-color: var(--color-fence);
+    border-top: 4px solid var(--color-fence-edge);
+    border-bottom: 4px solid var(--color-fence-edge);
+}
+
+/* =====================================================
+   Pen and animals
+   ===================================================== */
+
+.pen {
+    position: relative;      /* animals are positioned inside this box */
+    height: var(--pen-height);
+    overflow: hidden;
+}
+
+.animal {
+    position: absolute;
+    left: var(--x);          /* JS will update --x and --y to make them wander */
+    top: var(--y);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    animation: bob 1.6s ease-in-out infinite;
+}
+
+.animal-emoji {
+    font-size: var(--animal-size);
+    line-height: 1;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.animal-digit {
+    font-family: var(--font-heading);
+    font-size: var(--digit-size);
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.animal:hover .animal-emoji {
+    transform: scale(1.12);
+    filter: drop-shadow(0 3px 0 rgba(59, 42, 30, 0.35));
+}
+
+/* Babies are small and can't be picked up yet */
+.animal.baby {
+    cursor: not-allowed;
+}
+
+.animal.baby .animal-emoji {
+    font-size: calc(var(--animal-size) * 0.45);
+}
+
+.animal.baby .animal-digit {
+    font-size: calc(var(--digit-size) * 0.5);
+}
+
+.animal.baby:hover .animal-emoji {
+    transform: none;
+    filter: none;
+}
+
+/* Hooks for Part 2 (JavaScript adds these classes) */
+.animal.dragging {
+    cursor: grabbing;
+    z-index: 10;
+    animation: none;
+}
+
+.animal.dragging .animal-emoji {
+    transform: scale(1.2);
+    filter: drop-shadow(0 6px 0 rgba(59, 42, 30, 0.3));
+}
+
+.animal.drop-target .animal-emoji {
+    filter: drop-shadow(0 0 6px var(--color-hay)) drop-shadow(0 0 6px var(--color-hay));
+}
+
+.animal.breeding::after {
+    content: "❤️";
+    position: absolute;
+    top: -1.2em;
+    font-size: 1rem;
+    animation: float-heart 1s ease-in-out infinite;
+}
+
+/* Little idle bounce so the pen feels alive */
+@keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+
+@keyframes float-heart {
+    0%   { transform: translateY(0);    opacity: 1; }
+    100% { transform: translateY(-10px); opacity: 0; }
+}
+
+/* =====================================================
+   Footer hint
+   ===================================================== */
+
+.farm-hint {
+    margin-top: var(--spacing-sm);
+    font-size: var(--text-small);
+    text-align: center;
+}
+
+/* =====================================================
+   Small screens (400px wide target)
+   ===================================================== */
+
+@media (max-width: 600px) {
+    :root {
+        --slot-size:   26px;
+        --slot-gap:    4px;
+        --dash-width:  10px;
+        --animal-size: 2rem;
+        --digit-size:  1rem;
+        --pen-height:  420px;
+        --text-h1:     1.953rem;
+    }
+
+    body {
+        padding: var(--spacing-sm) var(--spacing-xs);
+    }
+
+    .site-header {
+        text-align: center;
+    }
+
+    /* Slots on top, Enter button full width underneath */
+    .fence-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-sm) var(--spacing-xs);
+    }
+
+    .slots {
+        justify-content: center;
+    }
+
+    .slot-box {
+        border-width: 2px;
+    }
+
+    .dash {
+        height: 8px;
+        margin-top: calc(var(--slot-size) / 2 - 4px);
+        border-width: 2px;
+    }
+
+    .enter-btn {
+        width: 100%;
+        height: 44px;           /* still big enough to tap comfortably */
+        font-size: 1.1rem;
+    }
+
+    .fence-rail {
+        height: 18px;
+        border-top-width: 3px;
+        border-bottom-width: 3px;
+    }
+}
