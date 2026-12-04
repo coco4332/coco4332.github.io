@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Farm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>Phone Farm</h1>
+        <p class="tagline">Grow your number.</p>
+    </header>
+
+    <main class="farm">
+
+        <!-- ===== THE FENCE: the 10 phone number slots + Enter ===== -->
+        <section class="fence" aria-label="Phone number">
+            <div class="slots">
+
+                <!-- Area code -->
+                <div class="slot-group">
+                    <div class="slot filled" data-index="0">
+                        <span class="slot-emoji">🐄</span>
+                        <span class="slot-digit">3</span>
+                    </div>
+                    <div class="slot filled" data-index="1">
+                        <span class="slot-emoji">🐌</span>
+                        <span class="slot-digit">0</span>
+                    </div>
+                    <div class="slot" data-index="2"></div>
+                </div>
+
+                <div class="dash" aria-hidden="true"></div>
+
+                <!-- Prefix -->
+                <div class="slot-group">
+                    <div class="slot filled" data-index="3">
+                        <span class="slot-emoji">🐑</span>
+                        <span class="slot-digit">4</span>
+                    </div>
+                    <div class="slot" data-index="4"></div>
+                    <div class="slot" data-index="5"></div>
+                </div>
+
+                <div class="dash" aria-hidden="true"></div>
+
+                <!-- Line number -->
+                <div class="slot-group">
+                    <div class="slot filled" data-index="6">
+                        <span class="slot-emoji">🦃</span>
+                        <span class="slot-digit">9</span>
+                    </div>
+                    <div class="slot" data-index="7"></div>
+                    <div class="slot" data-index="8"></div>
+                    <div class="slot" data-index="9"></div>
+                </div>
+
+            </div>
+
+            <button type="button" class="btn-enter" id="enter-btn">Enter</button>
+        </section>
+
+        <!-- The fence rail that separates the slots from the pen -->
+        <div class="rail" aria-hidden="true"></div>
+
+        <!-- ===== THE PEN: where the animals wander =====
+             These animals are static placeholders that match the sketch.
+             In Part 2, JavaScript will create, move and remove them. -->
+        <section class="pen" id="pen" aria-label="Animal pen">
+
+            <div class="animal" data-digit="0" style="left: 8%; top: 30%;">
+                <span class="animal-emoji">🐌</span>
+                <span class="animal-digit">0</span>
+            </div>
+
+            <div class="animal" data-digit="6" style="left: 66%; top: 22%;">
+                <span class="animal-emoji">🦆</span>
+                <span class="animal-digit">6</span>
+            </div>
+
+            <div class="animal" data-digit="2" style="left: 74%; top: 22%;">
+                <span class="animal-emoji">🐷</span>
+                <span class="animal-digit">2</span>
+            </div>
+
+            <!-- A baby: smaller, can't be dragged until it grows up -->
+            <div class="animal baby" data-digit="8" style="left: 69%; top: 34%;">
+                <span class="animal-emoji">🐇</span>
+                <span class="animal-digit">8</span>
+            </div>
+
+            <div class="animal" data-digit="7" style="left: 52%; top: 62%;">
+                <span class="animal-emoji">🐴</span>
+                <span class="animal-digit">7</span>
+            </div>
+
+            <div class="animal" data-digit="3" style="left: 82%; top: 70%;">
+                <span class="animal-emoji">🐄</span>
+                <span class="animal-digit">3</span>
+            </div>
+
+        </section>
+
+        <!-- Messages after pressing Enter (filled in by JavaScript later) -->
+        <p class="status" id="status" aria-live="polite">Drag an adult onto another adult to breed them.</p>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>Baby digit = (parent + parent) mod 10</p>
+    </footer>
+
+</body>
+</html>
