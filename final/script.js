@@ -8,7 +8,10 @@ const GROW_TIME = 2000;      // ms before a baby becomes an adult
 
 const pen = document.getElementById("pen");
 const statusText = document.getElementById("status");
-let animals = [];   
+const slots = document.querySelectorAll(".slot");
+const enterBtn = document.getElementById("enter-btn");
+let fence = [null, null, null, null, null, null, null, null, null, null];  // The 10 digits entered so far
+let animals = [];
 let nextId = 0;     
 
 let dragged = null;
@@ -160,6 +163,7 @@ pen.addEventListener("pointerdown", function (event) {
     event.preventDefault();
     dragged = animal;
     dragged.element.classList.add("dragging");
+    pen.classList.add("drag-active");   // Lets the animal leave the pen while held
 
     // Remember where on the animal you grabbed it, so it doesn't jump
     const penBox = pen.getBoundingClientRect();
@@ -172,19 +176,16 @@ document.addEventListener("pointermove", function (event) {
     if (!dragged) return;
 
     const penBox = pen.getBoundingClientRect();
-    const maxX = pen.clientWidth - dragged.element.offsetWidth;
-    const maxY = pen.clientHeight - dragged.element.offsetHeight;
 
-    // Convert the mouse position to pen coordinates, then keep it inside the pen
-    dragged.x = Math.max(0, Math.min(event.clientX - penBox.left - grabOffsetX, maxX));
-    dragged.y = Math.max(0, Math.min(event.clientY - penBox.top - grabOffsetY, maxY));
+    // Convert the mouse position to pen coordinates.
+    dragged.x = event.clientX - penBox.left - grabOffsetX;
+    dragged.y = event.clientY - penBox.top - grabOffsetY;
 });
 
 // 3. Let go
 document.addEventListener("pointerup", function (event) {
     if (!dragged) return;
 
-    // Is there another free adult under the mouse?
     const partner = animals.find(a =>
         a !== dragged &&
         a.stage === "adult" &&
@@ -192,16 +193,89 @@ document.addEventListener("pointerup", function (event) {
         isPointOnAnimal(a, event.clientX, event.clientY)
     );
 
+    const slotIndex = findSlotAt(event.clientX, event.clientY);
+
     dragged.element.classList.remove("dragging");
-    if (partner) {
-        breed(dragged, partner);
+    pen.classList.remove("drag-active");
+    slots.forEach(slot => slot.classList.remove("drop-target"));
+
+    if (slotIndex !== -1 && fence[slotIndex] === null) {
+        placeInSlot(dragged, slotIndex);     // Goes into the phone number
+    } else if (partner) {
+        breed(dragged, partner);             // Makes a baby
+    } else {
+        keepInPen(dragged);                  // Missed: back into the pen
     }
     dragged = null;
 });
 
+function findSlotAt(clientX, clientY) {
+    for (let i = 0; i < slots.length; i++) {
+        const box = slots[i].getBoundingClientRect();
+        if (clientX >= box.left && clientX <= box.right &&
+            clientY >= box.top && clientY <= box.bottom) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Pull an animal that was dropped outside back inside the pen walls
+function keepInPen(animal) {
+    const maxX = pen.clientWidth - animal.element.offsetWidth;
+    const maxY = pen.clientHeight - animal.element.offsetHeight;
+    animal.x = Math.max(0, Math.min(animal.x, maxX));
+    animal.y = Math.max(0, Math.min(animal.y, maxY));
+}
+
+// Put an animal in a slot. The animal is used up and leaves the pen for good.
+function placeInSlot(animal, index) {
+    fence[index] = animal.digit;
+
+    slots[index].classList.add("filled");
+    slots[index].innerHTML = `
+        <span class="slot-emoji">${ANIMALS[animal.digit]}</span>
+        <span class="slot-digit">${animal.digit}</span>
+    `;
+
+    animal.element.remove();
+    animals = animals.filter(a => a !== animal);
+}
+
+function clearSlot(index) {
+    fence[index] = null;
+    slots[index].classList.remove("filled");
+    slots[index].innerHTML = "";
+}
+
+// Click a filled slot to clear it
+slots.forEach((slot, i) => {
+    slot.addEventListener("click", function () {
+        if (fence[i] !== null) {
+            clearSlot(i);
+            statusText.textContent = "Slot cleared. That animal ran away.";
+        }
+    });
+});
+
+// Check that every slot is full, then read the number back
+enterBtn.addEventListener("click", function () {
+    const missing = fence.filter(d => d === null).length;
+    if (missing > 0) {
+        statusText.textContent = `You still need ${missing} more animal${missing === 1 ? "" : "s"}.`;
+        return;
+    }
+
+    const n = fence.join("");
+    const formatted = `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`;
+    statusText.textContent = `Phone number entered: ${formatted}`;
+});
+
 function startGame() {
 
+    // Clear out the placeholder animals and slots from the HTML
     pen.innerHTML = "";
+    slots.forEach((slot, i) => clearSlot(i));
 
     // Drop each starting animal somewhere random in the pen
     for (const digit of pickStartingDigits()) {
