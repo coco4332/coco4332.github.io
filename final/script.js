@@ -1,22 +1,28 @@
 const ANIMALS = ["🐌", "🐔", "🐷", "🐄", "🐑", "🐐", "🦆", "🐴", "🐇", "🦃"];
 
-const START_COUNT = 10;      
+const START_COUNT = 10;
 const SPEED = 0.6;           // Pixels moved per frame
 const TURN_CHANCE = 0.01;    // Chance per frame that an animal picks a new direction
 const BREED_TIME = 2000;     // ms before the baby appears
 const GROW_TIME = 2000;      // ms before a baby becomes an adult
+const SPAWN_TIME = 10000;    // ms between new animals wandering in
+const MAX_ANIMALS = 20;      // no new animals wander in once the pen has this many
+const RESET_TIME = 3000;     // ms the success banner shows before everything resets
 
 const pen = document.getElementById("pen");
-const statusText = document.getElementById("status");
+const banner = document.getElementById("banner");
 const slots = document.querySelectorAll(".slot");
 const enterBtn = document.getElementById("enter-btn");
 let fence = [null, null, null, null, null, null, null, null, null, null];  // The 10 digits entered so far
 let animals = [];
-let nextId = 0;     
+let nextId = 0;
 
 let dragged = null;
 let grabOffsetX = 0;
 let grabOffsetY = 0;
+
+let resetting = false;
+let bannerTimer = null;
 
 
 function createAnimal(digit, x, y, stage) {
@@ -44,10 +50,10 @@ function createAnimal(digit, x, y, stage) {
         y: y,
         dx: Math.cos(angle) * SPEED,
         dy: Math.sin(angle) * SPEED,
-        stage: stage,          
-        bornAt: Date.now(),    
-        isBreeding: false,     
-        element: element                 
+        stage: stage,
+        bornAt: Date.now(),
+        isBreeding: false,
+        element: element
     };
     nextId++;
 
@@ -61,7 +67,7 @@ function pickStartingDigits() {
     for (let i = 0; i < START_COUNT; i++) {
         digits.push(Math.floor(Math.random() * 10));
     }
-
+    //Starting with digits 1,3,7, and 9 means user will always be able to breed for every digit with mod 10
     const hasGenerator = digits.some(d => d === 1 || d === 3 || d === 7 || d === 9);
     if (!hasGenerator) {
         const options = [1, 3, 7, 9];
@@ -118,9 +124,9 @@ function breed(parentA, parentB) {
     parentB.isBreeding = true;
     parentA.element.classList.add("breeding");
     parentB.element.classList.add("breeding");
-    statusText.textContent = `${ANIMALS[parentA.digit]} + ${ANIMALS[parentB.digit]} are making a baby...`;
 
     setTimeout(function () {
+
         parentA.isBreeding = false;
         parentB.isBreeding = false;
         parentA.element.classList.remove("breeding");
@@ -158,17 +164,45 @@ pen.addEventListener("pointerdown", function (event) {
 
     const animal = findAnimalByElement(element);
     // Babies and busy parents can't be picked up
-    if (!animal || animal.stage === "baby" || animal.isBreeding) return;
+    if (!animal || animal.stage === "baby" || animal.isBreeding || resetting) return;
 
     event.preventDefault();
+
+    // Remember where on the animal you grabbed it so it doesn't jump
+    const penBox = pen.getBoundingClientRect();
+    startDrag(animal, event.clientX - penBox.left - animal.x, event.clientY - penBox.top - animal.y);
+});
+
+// Shared by picking up from the pen and pulling out of a slot
+function startDrag(animal, offsetX, offsetY) {
     dragged = animal;
+    grabOffsetX = offsetX;
+    grabOffsetY = offsetY;
     dragged.element.classList.add("dragging");
     pen.classList.add("drag-active");   // Lets the animal leave the pen while held
+}
 
-    // Remember where on the animal you grabbed it, so it doesn't jump
-    const penBox = pen.getBoundingClientRect();
-    grabOffsetX = event.clientX - penBox.left - animal.x;
-    grabOffsetY = event.clientY - penBox.top - animal.y;
+// Pull an animal out of a slot
+slots.forEach((slot, i) => {
+    slot.addEventListener("pointerdown", function (event) {
+        if (fence[i] === null || resetting) return;
+        event.preventDefault();
+
+        const digit = fence[i];
+        clearSlot(i);
+
+        const animal = createAnimal(digit, 0, 0, "adult");
+
+        // Grabbed animal stays on mouse
+        const offsetX = animal.element.offsetWidth / 2;
+        const offsetY = animal.element.offsetHeight / 2;
+        const penBox = pen.getBoundingClientRect();
+        animal.x = event.clientX - penBox.left - offsetX;
+        animal.y = event.clientY - penBox.top - offsetY;
+        drawAnimal(animal);
+
+        startDrag(animal, offsetX, offsetY);
+    });
 });
 
 // 2. Follow the mouse
@@ -180,6 +214,12 @@ document.addEventListener("pointermove", function (event) {
     // Convert the mouse position to pen coordinates.
     dragged.x = event.clientX - penBox.left - grabOffsetX;
     dragged.y = event.clientY - penBox.top - grabOffsetY;
+
+    // Light up an empty slot when you're hovering over it
+    const slotIndex = findSlotAt(event.clientX, event.clientY);
+    slots.forEach((slot, i) => {
+        slot.classList.toggle("drop-target", i === slotIndex && fence[i] === null);
+    });
 });
 
 // 3. Let go
@@ -204,7 +244,7 @@ document.addEventListener("pointerup", function (event) {
     } else if (partner) {
         breed(dragged, partner);             // Makes a baby
     } else {
-        keepInPen(dragged);                  // Missed: back into the pen
+        keepInPen(dragged);
     }
     dragged = null;
 });
@@ -228,7 +268,7 @@ function keepInPen(animal) {
     animal.y = Math.max(0, Math.min(animal.y, maxY));
 }
 
-// Put an animal in a slot. The animal is used up and leaves the pen for good.
+// Put an animal in a slot
 function placeInSlot(animal, index) {
     fence[index] = animal.digit;
 
@@ -248,33 +288,63 @@ function clearSlot(index) {
     slots[index].innerHTML = "";
 }
 
-// Click a filled slot to clear it
-slots.forEach((slot, i) => {
-    slot.addEventListener("click", function () {
-        if (fence[i] !== null) {
-            clearSlot(i);
-            statusText.textContent = "Slot cleared. That animal ran away.";
-        }
-    });
-});
+function showBanner(message, isSuccess, hideAfter) {
+    clearTimeout(bannerTimer);
+    banner.textContent = message;
+    banner.classList.toggle("success", isSuccess);
+    banner.classList.add("show");
+    if (hideAfter) {
+        bannerTimer = setTimeout(() => banner.classList.remove("show"), hideAfter);
+    }
+}
 
-// Check that every slot is full, then read the number back
+// Enter the phone number
 enterBtn.addEventListener("click", function () {
+    if (resetting) return;
+
     const missing = fence.filter(d => d === null).length;
     if (missing > 0) {
-        statusText.textContent = `You still need ${missing} more animal${missing === 1 ? "" : "s"}.`;
+        void enterBtn.offsetWidth;
+        enterBtn.classList.add("shake");
+        showBanner(`${missing} empty slot(s) left!`, false, 2000);
         return;
     }
 
     const n = fence.join("");
     const formatted = `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}`;
-    statusText.textContent = `Phone number entered: ${formatted}`;
+    showBanner(`Number accepted! ${formatted}`, true);
+
+    resetting = true;
+    setTimeout(function () {
+        banner.classList.remove("show");
+        resetGame();
+    }, RESET_TIME);
 });
 
-function startGame() {
 
-    // Clear out the placeholder animals and slots from the HTML
+// A new random adult wanders in from the left or right edge
+function spawnWanderer() {
+    if (resetting || animals.length >= MAX_ANIMALS) return;
+
+    const digit = Math.floor(Math.random() * 10);
+    const animal = createAnimal(digit, 0, 0, "adult");
+
+    const fromLeft = Math.random() < 0.5;
+    animal.x = fromLeft ? 0 : pen.clientWidth - animal.element.offsetWidth;
+    animal.y = Math.random() * (pen.clientHeight - animal.element.offsetHeight);
+
+    // Make sure it walks into the pen, not into the wall
+    animal.dx = fromLeft ? Math.abs(animal.dx) : -Math.abs(animal.dx);
+    drawAnimal(animal);
+}
+
+// Wipe the fence and the pen, then start over with 10 new animals
+function resetGame() {
+
+    dragged = null;
+    animals = [];
     pen.innerHTML = "";
+    pen.classList.remove("drag-active");
     slots.forEach((slot, i) => clearSlot(i));
 
     // Drop each starting animal somewhere random in the pen
@@ -284,7 +354,13 @@ function startGame() {
         createAnimal(digit, x, y, "adult");
     }
 
+    resetting = false;
+}
+
+function startGame() {
+    resetGame();
     requestAnimationFrame(gameLoop);
+    setInterval(spawnWanderer, SPAWN_TIME);
 }
 
 startGame();
