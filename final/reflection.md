@@ -10,4 +10,4 @@ Most of the frustration comes from a requestAnimationFrame game loop that keeps 
 
 # Broader and Future Use
 
-I already have a portfolio site, and I'm rebuilding it in React with Vite. I've used AI to help build it, but I always make the design choices myself. I have multiple sketches of how I want the site to look and feel, and AI helps me turn those sketches into working code.
+I already have a portfolio site, and I'm rebuilding it in React with Vite. I also took an advanced web app design class this semester, so I learned a lot about how to build web apps specifically. I've used AI to help build it, but I always make the design choices myself. I have multiple sketches of how I want the site to look and feel, and AI helps me turn those sketches into working code.
